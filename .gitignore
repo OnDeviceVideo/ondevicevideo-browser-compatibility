@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+node_modules/
+playwright-report/
+test-results/
+*.har
+*.mp4
+*.mov
+*.webm
+*.mkv
+.DS_Store
+Thumbs.db
