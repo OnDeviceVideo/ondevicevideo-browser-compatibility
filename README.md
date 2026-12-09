@@ -59,13 +59,17 @@ Every claim in this project should include:
 
 A browser name in a table means only that the listed scenarios were tested. It does not mean that all formats, sizes, hardware, or browser versions are supported.
 
+## Planned automation boundary
+
+The first Playwright slice is specified in [tests/README.md](tests/README.md). It will cover small synthetic fixtures in Chromium, Firefox, and WebKit, with independent FFprobe checks and a separate network classification. The scope explicitly distinguishes Playwright WebKit from native Safari and keeps large media and real-device validation outside CI.
+
 ## Not included yet
 
-- Playwright test code;
+- Playwright executable test code;
 - GitHub Actions workflows;
 - package manager files;
 - automated browser capability detection;
 - native iPhone or Android evidence;
 - a claim that WebKit automation is equivalent to Safari.
 
-Those are separate follow-up decisions. This first version is an evidence and documentation baseline only.
+This repository currently contains an evidence and documentation baseline plus the planned first automation slice.
