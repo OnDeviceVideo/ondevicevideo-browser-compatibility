@@ -67,6 +67,6 @@ Each saved export is also outside the source tree and is checked with FFprobe. T
 - `fail`: the browser project could not produce a valid report or the core evidence failed;
 - `not_assessed`: a deliberately unexecuted optional path, not a universal browser claim.
 
-In the 2026-12-11 local run, Chromium and Firefox were `pass`. Chromium completed normal WebM/Opus-to-MP4 export and FFprobe validation. Firefox reported AAC unavailable, exposed the documented no-audio fallback, and its muted MP4 passed FFprobe validation. Playwright WebKit was `mixed`: the page loaded and network checks were clean, but WebCodecs encoder APIs were absent and the trim export could not run. This must not be described as native Safari evidence.
+In the 2026-12-11 local run, Chromium and Firefox were `pass`. Chromium completed normal WebM/Opus-to-MP4 export and FFprobe validation. Firefox reported AAC unavailable, exposed the documented no-audio fallback, and its muted MP4 passed FFprobe validation. Playwright WebKit was `mixed`: the page loaded and network checks were clean, but WebCodecs encoder APIs were absent and the trim export could not run. This must not be described as native Safari evidence. The runner also treats browser cleanup warnings as non-fatal after the browser result has been finalized; the complete rerun exited successfully with Chromium `pass`, Firefox `pass`, and WebKit `mixed`.
 
 This first local slice does not create GitHub Actions, upload fixture media, rewrite the website guide, or replace native browser/device testing.

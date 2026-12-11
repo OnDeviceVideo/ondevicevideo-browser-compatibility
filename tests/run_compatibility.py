@@ -219,6 +219,16 @@ def run_page_checks(browser: Browser, project: str, origin: str, fixtures: Path,
     page.on("pageerror", lambda error: page_errors.append(str(error)))
     page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
 
+    def finalize_network() -> dict[str, Any]:
+        summary = summarize_requests(requests, page_errors, console_errors)
+        summary["failed_requests"] = len(failed_requests)
+        summary["failed_request_details"] = failed_requests[:50]
+        summary["pass"] = bool(
+            summary["pass"]
+            and summary["failed_requests"] == 0
+        )
+        return summary
+
     result: dict[str, Any] = {
         "project": project,
         "status": "fail",
@@ -301,22 +311,23 @@ def run_page_checks(browser: Browser, project: str, origin: str, fixtures: Path,
                 webm_result["status"] = "audio_encoder_error_without_fallback"
         result["webm_fallback"] = webm_result
 
-        result["network"] = summarize_requests(requests, page_errors, console_errors)
-        result["network"]["failed_requests"] = len(failed_requests)
-        result["network"]["failed_request_details"] = failed_requests[:50]
+        result["network"] = finalize_network()
         trim_pass = bool(result["trim_export"] and result["trim_export"].get("pass"))
         network_pass = bool(result["network"] and result["network"]["pass"])
         result["status"] = "pass" if trim_pass and network_pass else "mixed"
     except Exception as error:  # noqa: BLE001 - report the browser-specific limitation
         result["error"] = f"{type(error).__name__}: {error}"
-        result["network"] = summarize_requests(requests, page_errors, console_errors)
-        result["network"]["failed_requests"] = len(failed_requests)
-        result["network"]["failed_request_details"] = failed_requests[:50]
+        result["network"] = finalize_network()
         if result.get("capabilities", {}).get("videoEncoderPresent") is False:
             result["status"] = "mixed"
             result["compatibility_limitation"] = "Playwright WebKit does not expose the WebCodecs encoder APIs required by this export path in this run. This is WebKit automation evidence, not a native Safari result."
     finally:
-        context.close()
+        try:
+            context.close()
+        except Exception as error:  # noqa: BLE001 - preserve the browser result
+            result.setdefault("cleanup_warnings", []).append(
+                f"{type(error).__name__}: {error}"
+            )
     return result
 
 
@@ -339,7 +350,13 @@ def run_one(playwright: Playwright, project: str, origin: str, fixtures: Path, o
         }
     finally:
         if browser:
-            browser.close()
+            try:
+                browser.close()
+            except Exception as error:  # noqa: BLE001 - preserve the browser result
+                if result.get("status") in {"pass", "mixed"}:
+                    result.setdefault("cleanup_warnings", []).append(
+                        f"{type(error).__name__}: {error}"
+                    )
 
 
 def parse_args() -> argparse.Namespace:
