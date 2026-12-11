@@ -2,7 +2,7 @@
 
 Evidence-first compatibility notes for browser-local video processing with WebCodecs.
 
-This project records what was actually tested for OnDeviceVideo. It is deliberately separate from the website source and does not run Playwright, GitHub Actions, or any automated browser workflow yet.
+This project records what was actually tested for OnDeviceVideo. It is deliberately separate from the website source. The first local Playwright runner now lives in [tests/](tests/) and does not create GitHub Actions or modify the website guide.
 
 ## Scope
 
@@ -63,13 +63,20 @@ A browser name in a table means only that the listed scenarios were tested. It d
 
 The first Playwright slice is specified in [tests/README.md](tests/README.md). It will cover small synthetic fixtures in Chromium, Firefox, and WebKit, with independent FFprobe checks and a separate network classification. The scope explicitly distinguishes Playwright WebKit from native Safari and keeps large media and real-device validation outside CI.
 
+## Local automation
+
+- [Local Playwright test scope and execution](tests/README.md)
+- `tests/run_compatibility.py` — loopback-only runner for Chromium, Firefox, and Playwright WebKit;
+- `tests/media_probe.py` — independent FFprobe and marker validation;
+- `requirements.txt` — Python Playwright version range.
+
+The generated `local-runs/` directory is intentionally ignored and is not evidence until its JSON report is reviewed. The local run reviewed on 2026-12-11 gives Chromium and Firefox `pass` for the trim/export slice and the WebM/Opus conversion path. Chromium exported normal AAC audio and passed independent FFprobe checks; Firefox exposed the documented AAC limitation, then its explicit no-audio fallback produced a valid H.264 MP4 verified by FFprobe. Playwright WebKit loaded the page and stayed within the network boundary but did not expose the WebCodecs encoder APIs needed by the export path, so it is reported as `mixed`. This is not a native Safari result.
+
 ## Not included yet
 
-- Playwright executable test code;
 - GitHub Actions workflows;
-- package manager files;
-- automated browser capability detection;
 - native iPhone or Android evidence;
+- automated browser capability detection beyond the local capability snapshot;
 - a claim that WebKit automation is equivalent to Safari.
 
 This repository currently contains an evidence and documentation baseline plus the planned first automation slice.

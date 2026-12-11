@@ -10,3 +10,4 @@ test-results/
 *.mkv
 .DS_Store
 Thumbs.db
+local-runs/
